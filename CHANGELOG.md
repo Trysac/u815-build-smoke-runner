@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add the build-smoke-runner library and `smoke` command: `run` executes a copied game build from a long path with spaces against a marker plan and emits `tool-report.v1`; `manifest` emits `build-manifest.v1`; both schemas are embedded and validated.
 - Initial project structure from the factory utility template.
