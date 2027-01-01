@@ -1,5 +1,10 @@
-// Package buildsmokerunner is a small, dependency-free Go library: Windows smoke runner that starts a copied game build from a long path with spaces, follows log markers per step, takes a screenshot, closes it and reports the result
+// Package buildsmokerunner smoke-tests a shipped game build on Windows.
 //
-// The public API is every exported identifier of this root package. Functions are pure: they do
-// no I/O, keep no global mutable state and report invalid input through returned errors.
+// [RunSmoke] copies the folder of an executable to a temporary folder whose path
+// contains "long path with spaces", starts the copy with its data redirected to a
+// new folder, follows log markers step by step against the time limits of a plan,
+// takes a screenshot, closes the whole process tree and returns a tool-report.v1
+// [Report]. [BuildManifest] describes a build folder as a build-manifest.v1
+// document. [ValidateToolReport] and [ValidateBuildManifest] check documents
+// against the embedded schemas. [Run] and [Main] implement the smoke command.
 package buildsmokerunner

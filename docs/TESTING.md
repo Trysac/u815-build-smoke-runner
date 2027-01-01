@@ -3,32 +3,24 @@
 ## Running
 
 ```sh
-go test -cover .          # tests with coverage summary
-go run ./scripts/check    # every gate, as CI and the factory run it
+go test -cover .
 ```
+
+## What the tests cover
+
+The tests use a small fake game, a copy of the test binary, that reproduces the three failures the tool checks for: a step that never reaches its marker, a process that closes early, and a log that contains errors while the exit code is 0. They check that a run that ends, passing or not, leaves no child process running (`no-orphan-process`), and that the manifest output validates against the `build-manifest.v1` schema.
+
+The real Unity test build is a separate level 2 check that has not been run.
 
 ## Policy
 
-- Statement coverage of the library (every package except `scripts/`) must stay at or above 85 %;
-  the gate fails below it.
-- Tests live in package `buildsmokerunner_test` and exercise the public API only. They assert every
-  observable effect: return values, returned errors (`errors.Is`) and their messages.
-- Prefer table-driven tests with `t.Run` subtests; document usage with runnable `Example`
-  functions, which `go test` verifies through their `// Output:` comments.
-- The race detector runs whenever cgo and a C compiler are available (always in Linux CI); the
-  gate prints why when it has to run without it.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Start the file with `//go:build conformance`; `scripts/check` adds `-tags=conformance` only in CI
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
+- Statement coverage of the library must stay at or above 85 %.
+- Tests live in package `buildsmokerunner_test` and exercise the public API.
+- Assertions check return values, returned errors (with `errors.Is`), and their messages.
+- Examples in the package documentation are runnable `Example` functions, which `go test` verifies through their `// Output:` comments.
+- Tests that only search the source text for literal strings are not used.
+- Tests are deterministic: no network, no dependence on test order.
 
 ## Layout
 
-`<file>_test.go` sits next to the file it tests. Fixtures and golden files go in `testdata/`.
+Each `<file>_test.go` sits next to the file it tests. Fixtures go in `testdata/`.

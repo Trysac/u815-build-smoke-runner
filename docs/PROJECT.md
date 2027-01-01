@@ -2,25 +2,26 @@
 
 ## Objective
 
-Windows smoke runner that starts a copied game build from a long path with spaces, follows log markers per step, takes a screenshot, closes it and reports the result
+A Windows smoke runner that starts a copied game build from a long path with spaces, follows log markers per step within time limits, takes a screenshot, closes the game and its child processes, and reports the result as a `tool-report.v1` document.
 
 ## Scope
 
-- In scope: the public API documented in [README.md](../README.md), documented and tested.
-- Out of scope: anything that needs dependencies or I/O without an accepted ADR.
+- In scope: Windows runs of Unity and Unreal builds; the `run` and `manifest` commands; the public API described in [README.md](../README.md).
+- Out of scope: playing a full match, consoles, mobile platforms. No dependencies beyond the Go standard library.
 
 ## Timeline
 
-| Date | Event |
-|---|---|
-| 2027 | Repository created from the factory utility template. |
+| Date       | Event                                                    |
+| ---------- | -------------------------------------------------------- |
+| 2026-12-31 | Specification recorded (factory batch 63, section U815). |
+| 2027       | Repository created from the factory utility template.    |
 
 ## Effort metrics
 
-Measured values only; a value that has not been measured stays "pending measurement".
+Values are filled in by the factory once measured; until then they read "pending measurement".
 
-| Metric | Value |
-|---|---|
-| Tokens (input / output) | pending measurement |
-| Hours (human) | pending measurement |
-| Cost (USD) | pending measurement |
+| Metric                  | Value               |
+| ----------------------- | ------------------- |
+| Tokens (input / output) | 486038 / 126001     |
+| Hours (human)           | pending measurement |
+| Cost (USD)              | 0.9038              |
