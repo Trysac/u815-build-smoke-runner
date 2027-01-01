@@ -1,0 +1,16 @@
+# build-smoke-runner
+
+> Windows smoke runner that starts a copied game build from a long path with spaces, follows log markers per step, takes a screenshot, closes it and reports the result Go module `github.com/Trysac/u815-build-smoke-runner`, package `buildsmokerunner`, MIT licensed,
+> Go >= 1.23, standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the package and its public API
+- [Testing](docs/TESTING.md): how to run and extend the tests
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history

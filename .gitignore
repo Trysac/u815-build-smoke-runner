@@ -1,0 +1,21 @@
+# Build output
+/bin/
+/dist/
+*.exe
+*.test
+
+# Coverage
+*.out
+coverage.*
+
+# Workspaces (local only)
+go.work
+go.work.sum
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Agent harness scratch files, rewritten while an agent works here (never committed)
+.claude/tmp/
