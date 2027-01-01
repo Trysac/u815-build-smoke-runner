@@ -52,6 +52,8 @@ func TestUsageErrors(t *testing.T) {
 		{"run", "--nope", "x"},
 		{"run", "--plan"},
 		{"run", "a.exe", "b.exe", "--plan", "p.json"},
+		{"run", "a.exe", "--plan", "--json"},
+		{"run", "a.exe", "--plan", "p.json", "--out", "--json"},
 		{"manifest"},
 		{"manifest", "dir", "--date", "yesterday"},
 	}

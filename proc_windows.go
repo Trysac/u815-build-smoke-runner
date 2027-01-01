@@ -3,8 +3,6 @@
 package buildsmokerunner
 
 import (
-	"context"
-	"os"
 	"os/exec"
 	"strconv"
 	"sync"
@@ -77,21 +75,4 @@ func killTree(cmd *exec.Cmd) {
 	}
 	_ = exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(cmd.Process.Pid)).Run()
 	_ = cmd.Process.Kill()
-}
-
-const screenshotScript = `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; ` +
-	`$b=[System.Windows.Forms.SystemInformation]::VirtualScreen; ` +
-	`$bmp=New-Object System.Drawing.Bitmap $b.Width,$b.Height; ` +
-	`$g=[System.Drawing.Graphics]::FromImage($bmp); ` +
-	`$g.CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); ` +
-	`$bmp.Save($env:SMOKE_SHOT,[System.Drawing.Imaging.ImageFormat]::Png)`
-
-// defaultScreenshot captures the virtual screen to a PNG through PowerShell.
-func defaultScreenshot(ctx context.Context, path string) error {
-	cmd := exec.CommandContext(ctx, "powershell", "-NoProfile", "-NonInteractive", "-Command", screenshotScript)
-	cmd.Env = append(os.Environ(), "SMOKE_SHOT="+path)
-	if err := cmd.Run(); err != nil {
-		return newErr(CodeScreenshot, "PowerShell screen capture failed")
-	}
-	return nil
 }

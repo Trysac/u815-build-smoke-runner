@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"regexp"
+	"strings"
 	"time"
 	"unicode/utf8"
 )
@@ -114,11 +115,11 @@ func checkString(s map[string]any, val, path string) error {
 		return newErr(CodeSchema, "%s: too long", path)
 	}
 	if p, ok := s["pattern"].(string); ok {
-		re, err := regexp.Compile(p)
+		ok, err := matchPattern(p, val)
 		if err != nil {
 			return newErr(CodeSchema, "%s: schema pattern is invalid", path)
 		}
-		if !re.MatchString(val) {
+		if !ok {
 			return newErr(CodeSchema, "%s: does not match the pattern", path)
 		}
 	}
@@ -177,4 +178,56 @@ func checkObject(s map[string]any, val map[string]any, path string) error {
 		}
 	}
 	return nil
+}
+
+// matchPattern applies a schema pattern. Go has no lookahead, so the leading "(?!...)" groups that the
+// contracts use are checked one by one, as expressions that must not match at the start of the text.
+func matchPattern(pattern, val string) (bool, error) {
+	rest := pattern
+	if strings.HasPrefix(rest, "^(?!") {
+		rest = rest[1:]
+		for strings.HasPrefix(rest, "(?!") {
+			end := groupEnd(rest)
+			if end < 0 {
+				return false, newErr(CodeSchema, "the lookahead group is not closed")
+			}
+			re, err := regexp.Compile("^(?:" + rest[3:end] + ")")
+			if err != nil {
+				return false, err
+			}
+			if re.MatchString(val) {
+				return false, nil
+			}
+			rest = rest[end+1:]
+		}
+		rest = "^" + rest
+	}
+	re, err := regexp.Compile(rest)
+	if err != nil {
+		return false, err
+	}
+	return re.MatchString(val), nil
+}
+
+// groupEnd returns the index of the parenthesis that closes the group at the start of p, or -1.
+func groupEnd(p string) int {
+	depth, class := 0, false
+	for i := 0; i < len(p); i++ {
+		switch c := p[i]; {
+		case c == '\\':
+			i++
+		case class:
+			class = c != ']'
+		case c == '[':
+			class = true
+		case c == '(':
+			depth++
+		case c == ')':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }

@@ -23,6 +23,9 @@ func killTree(cmd *exec.Cmd) {
 	_ = cmd.Process.Kill()
 }
 
-func defaultScreenshot(_ context.Context, _ string) error {
+func defaultScreenshot(_ context.Context, _ int, _ string) error {
 	return newErr(CodeScreenshot, "screen capture is only implemented on Windows")
 }
+
+// dialogOpen reports whether the game shows a system error dialog. Only Windows has such dialogs.
+func dialogOpen(_ *exec.Cmd) bool { return false }

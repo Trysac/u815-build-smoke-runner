@@ -24,6 +24,12 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// fakeDialog opens a system dialog in the fake game; only Windows sets it.
+var fakeDialog = func() {}
+
+// fakeWindow opens a window in the fake game, calls ready and serves the window; only Windows sets it.
+var fakeWindow = func(ready func()) { ready() }
+
 func hang() { time.Sleep(time.Minute) }
 
 func spawnChild() {
@@ -72,6 +78,15 @@ func runFake(mode string) int {
 	case "dialog":
 		fmt.Println("ERROR: fatal system dialog is open")
 		hang()
+	case "window":
+		fakeWindow(func() {
+			fmt.Println("SMOKE:menu_ready")
+			fmt.Println("SMOKE:match_started")
+		})
+		hang()
+	case "silent-dialog":
+		fakeDialog()
+		hang()
 	case "exit0-errors":
 		fmt.Println("SMOKE:menu_ready")
 		fmt.Println("SMOKE:match_started")
@@ -118,7 +133,7 @@ func writeFile(t *testing.T, dir, name, body string) string {
 	return p
 }
 
-func fakeShot(_ context.Context, path string) error {
+func fakeShot(_ context.Context, _ int, path string) error {
 	return os.WriteFile(path, []byte("synthetic screenshot"), 0o644)
 }
 
@@ -491,12 +506,12 @@ func TestLaunchAndScreenshotFailures(t *testing.T) {
 	dir, exe := newBuild(t)
 	planPath := writeFile(t, t.TempDir(), "plan.json", passPlan)
 	d := testDeps()
-	d.Screenshot = func(context.Context, string) error { return errors.New("no display") }
+	d.Screenshot = func(context.Context, int, string) error { return errors.New("no display") }
 	rep, err := bsr.RunSmoke(context.Background(), bsr.Options{Exe: exe, PlanPath: planPath, OutDir: t.TempDir()}, d)
 	if err != nil || finding(rep, "screenshot-failed") == nil || rep.Verdict != "fail" {
 		t.Fatalf("screenshot: %v %+v", err, rep)
 	}
-	d.Screenshot = func(context.Context, string) error { return nil }
+	d.Screenshot = func(context.Context, int, string) error { return nil }
 	rep, err = bsr.RunSmoke(context.Background(), bsr.Options{Exe: exe, PlanPath: planPath, OutDir: t.TempDir()}, d)
 	if err != nil || finding(rep, "screenshot-failed") == nil {
 		t.Fatalf("a screenshot that wrote no file must fail: %v %+v", err, rep)

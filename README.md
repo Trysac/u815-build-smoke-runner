@@ -27,9 +27,9 @@ Example plan (the limits are examples; choose your own):
 {"engine":"unity","args":["-logFile","-"],"steps":[{"name":"menu_ready","marker":"SMOKE:menu_ready","timeout_ms":30000},{"name":"match_started","marker":"SMOKE:match_started","timeout_ms":30000}]}
 ```
 
-The game must write its markers to its log, and the log must reach standard output.
+The game must write its markers to its log, and the log must reach standard output. For Unity use `-logFile -`: with `-logFile <file>` the player sends its standard output to that file and no marker reaches this tool.
 
-Plan fields: `engine` (`unity` or `unreal`), `steps` (each with `name`, `marker`, `timeout_ms`), `alive_ms` (required when there are no steps), `isolation` (default true), `save_dir` (used when `isolation` is false), `error_pattern`, `args`.
+Plan fields: `engine` (`unity` or `unreal`), `steps` (each with `name`, `marker`, `timeout_ms`), `alive_ms` (required when there are no steps), `isolation` (default true), `save_dir` (used when `isolation` is false), `error_pattern` (by default, lines with the words error, fatal or assert, or with any exception type name), `args`.
 
 Exit codes: 0 pass or advisory, 1 findings with severity error, 2 usage or configuration error, 3 not measured. When combining a batch, 2 wins, then 3, then 1 (`CombineExitCodes`).
 
@@ -58,7 +58,7 @@ Limits: plan 1 MiB, 100 steps, 50 args, time limits from 1 ms to 1 h, log lines 
 - Missing content files, reported with the log line.
 - A game that closes before a step is reached (`process-exited`).
 - A missing marker or a step over its time limit (`timeout`).
-- A system error dialog that keeps the process alive after an error line is logged (`process-still-alive`).
+- A system error dialog that keeps the process alive (`process-still-alive`). On Windows the dialog window itself is looked for, so a dialog without any log line is found too; elsewhere only a logged error line reveals it.
 - Error lines in the log, even when the exit code is 0.
 - A step without `timeout_ms` is reported as `no-limit` and nothing is launched.
 - With no steps, the plan must set `alive_ms`; the report then claims only that the build opens, does not close, and logs no errors, and says that nothing else was verified.
@@ -67,6 +67,6 @@ The Unity helper is at `docs/engine/unity/SmokeSupport.cs`, the Unreal snippet a
 
 ## Status
 
-The tests use a small fake game, a copy of the test binary, that reproduces the failures. The Windows parts (`taskkill` process-tree kill and PowerShell screen capture) compile only on Windows and have not been run. A real Unity test build has not been run, and the Unreal snippet has not been built. Until these are run, they are not verified.
+The tests use a small fake game, a copy of the test binary, that reproduces the failures. On 2027-01-01 the tool was also run on Windows 11 with a player built by Unity 6000.3.27f1: the complete build passed with a screenshot, and the same build without a content file, closing after 5 seconds, and never reaching the menu each failed with the expected rule. The screenshot holds only the game window; if the game shows none, the run fails instead of capturing the desktop. The Unreal snippet has not been built, so the Unreal part is not verified with a real build.
 
 Security notes and the threat model: [docs/SECURITY.md](docs/SECURITY.md).

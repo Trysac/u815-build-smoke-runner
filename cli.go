@@ -75,6 +75,9 @@ func parseArgs(args []string, valued map[string]bool) ([]string, map[string][]st
 				return nil, nil, newErr(CodeUsage, "option --%s needs a value", name)
 			}
 			val = args[i]
+			if strings.HasPrefix(val, "--") {
+				return nil, nil, newErr(CodeUsage, "option --%s needs a value, got the option %q (write --%s=VALUE for a value that starts with --)", name, clip(val, 40), name)
+			}
 		}
 		flags[name] = append(flags[name], val)
 	}

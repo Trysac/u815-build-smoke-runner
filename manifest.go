@@ -62,7 +62,7 @@ func BuildManifest(root string, o ManifestOptions, now time.Time) (*Manifest, er
 		return nil, newErr(CodeManifestInvalid, "more than 50 boot markers")
 	}
 	for _, b := range o.BootMarkers {
-		if b == "" || len(b) > 300 || strings.ContainsAny(b, "\r\n") {
+		if b == "" || len(b) > 200 || strings.ContainsAny(b, "\r\n") {
 			return nil, newErr(CodeManifestInvalid, "a boot marker is empty, too long or has a line break")
 		}
 	}
@@ -103,7 +103,7 @@ func BuildManifest(root string, o ManifestOptions, now time.Time) (*Manifest, er
 		return nil, newErr(CodeEmptyInput, "the build folder has no files; nothing to describe")
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].Path < files[j].Path })
-	m := &Manifest{Version: o.Version, Commit: o.Commit, Engine: o.Engine, Platform: o.Platform}
+	m := &Manifest{Version: o.Version, Commit: strings.ToLower(o.Commit), Engine: o.Engine, Platform: o.Platform}
 	m.Date = now.UTC().Format(time.RFC3339)
 	m.Files = files
 	m.BootMarkers = append([]string{}, o.BootMarkers...)

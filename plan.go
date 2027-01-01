@@ -13,7 +13,8 @@ const EngineUnity = "unity"
 // EngineUnreal selects the Unreal isolation argument.
 const EngineUnreal = "unreal"
 
-const defaultErrorPattern = `(?i)\b(error|exception|fatal|assert(ion)?)\b`
+// The exception part has no leading word boundary: engines log type names such as FileNotFoundException.
+const defaultErrorPattern = `(?i)(\b(error|fatal|assert(ion)?)\b|exception\b)`
 
 const maxSteps = 100
 

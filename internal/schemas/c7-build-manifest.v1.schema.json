@@ -1,1 +1,27 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://portafolio.local/contratos/juegos/build-manifest.v1.schema.json","title":"build-manifest.v1","type":"object","required":["version","commit","engine","platform","date","files","boot_markers"],"additionalProperties":false,"properties":{"version":{"type":"string","minLength":1,"maxLength":60},"commit":{"type":"string","pattern":"^[a-fA-F0-9]{7,40}$"},"engine":{"enum":["unity","unreal"]},"platform":{"type":"string","minLength":1,"maxLength":60},"date":{"type":"string","format":"date-time"},"files":{"type":"array","items":{"type":"object","required":["path","sha256"],"additionalProperties":false,"properties":{"path":{"type":"string","minLength":1,"maxLength":300,"pattern":"^(?:[^/\\x5c:.\\x0a][^/\\x5c:\\x0a]*|[.][^/\\x5c:.\\x0a][^/\\x5c:\\x0a]*|[.][.][^/\\x5c:\\x0a]+)(?:/(?:[^/\\x5c:.\\x0a][^/\\x5c:\\x0a]*|[.][^/\\x5c:.\\x0a][^/\\x5c:\\x0a]*|[.][.][^/\\x5c:\\x0a]+))*$"},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}}}},"boot_markers":{"type":"array","items":{"type":"string","minLength":1,"maxLength":300}}}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portafolio.local/contratos/juegos/build-manifest.v1.schema.json",
+  "title": "build-manifest.v1",
+  "description": "Manifiesto de un ejecutable. Lo genera u820 archive; hasta entonces u815 manifest con el mismo esquema.",
+  "type": "object",
+  "required": ["version", "commit", "engine", "platform", "date", "files", "boot_markers"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "minLength": 1, "maxLength": 60},
+    "commit": {"type": "string", "pattern": "^[a-f0-9]{7,40}$"},
+    "engine": {"enum": ["unreal", "unity"]},
+    "platform": {"type": "string", "minLength": 1, "maxLength": 60},
+    "date": {"type": "string", "format": "date-time"},
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["path", "sha256"], "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^(?![/\\\\])(?!.*\\.\\.)[^\\\\:]+$"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "boot_markers": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 200}}
+  }
+}

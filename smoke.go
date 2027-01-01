@@ -19,11 +19,11 @@ const maxLineBytes = 1 << 20
 
 const maxReportedErrors = 10
 
-// Deps injects the clock, the temporary-folder factory and the screen capture.
+// Deps injects the clock, the temporary-folder factory and the capture of the game window.
 type Deps struct {
 	Now        func() time.Time
 	MkdirTemp  func(dir, pattern string) (string, error)
-	Screenshot func(ctx context.Context, path string) error
+	Screenshot func(ctx context.Context, pid int, path string) error
 }
 
 func (d Deps) fill() Deps {
@@ -173,7 +173,7 @@ func executeSmoke(ctx context.Context, plan *Plan, opt Options, d Deps, rep *Rep
 	defer close(sess.stop)
 	if sess.runSteps(plan, rep) {
 		shot := filepath.Join(outDir, "screenshot.png")
-		err := d.Screenshot(ctx, shot)
+		err := d.Screenshot(ctx, sess.cmd.Process.Pid, shot)
 		if err == nil {
 			_, err = os.Stat(shot)
 		}
@@ -344,11 +344,28 @@ func (s *session) logHint() string {
 	return "; log: " + redact(s.errs[0].text, s.tmp)
 }
 
+// aliveCause explains why a live process that missed its marker counts as stuck, or is empty for a plain timeout.
+func (s *session) aliveCause() string {
+	switch {
+	case s.done:
+		return ""
+	case dialogOpen(s.cmd):
+		return "it shows a system dialog"
+	case s.errCount > 0:
+		return "there are error lines in the log and a system error dialog may be open"
+	}
+	return ""
+}
+
 func (s *session) runSteps(plan *Plan, rep *Report) bool {
 	if len(plan.Steps) == 0 {
 		alive := *plan.AliveMS
 		switch s.wait(nil, time.Duration(alive)*time.Millisecond) {
 		case wrTimeout:
+			if dialogOpen(s.cmd) {
+				rep.add("process-still-alive", SevError, "startup", alive, alive, "the process is still alive but it shows a system dialog")
+				return false
+			}
 			rep.add("no-markers", SevInfo, "startup", alive, alive, "the plan expects no markers: only that the game opens, does not close and logs no errors is verified")
 			return true
 		case wrExited:
@@ -370,8 +387,8 @@ func (s *session) runSteps(plan *Plan, rep *Report) bool {
 		}
 		switch res {
 		case wrTimeout:
-			if s.errCount > 0 && !s.done {
-				rep.add("process-still-alive", SevError, st.Name, elapsed, ms, fmt.Sprintf("the process is still alive but marker %q was not seen within %d ms after error lines in the log; a system error dialog may be open%s", marker, ms, s.logHint()))
+			if cause := s.aliveCause(); cause != "" {
+				rep.add("process-still-alive", SevError, st.Name, elapsed, ms, fmt.Sprintf("the process is still alive but marker %q was not seen within %d ms; %s", marker, ms, cause))
 			} else {
 				rep.add("timeout", SevError, st.Name, elapsed, ms, fmt.Sprintf("marker %q not seen within %d ms", marker, ms))
 			}

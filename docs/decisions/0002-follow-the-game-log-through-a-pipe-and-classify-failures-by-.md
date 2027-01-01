@@ -8,7 +8,7 @@ A shipped build can fail in ways the editor hides: missing content, long paths, 
 
 ## Decision
 
-Copy the build to a temporary folder named 'long path with spaces', start the copy with an isolated data folder, and read standard output and error as one log stream. Each plan step waits for its marker within its own limit. A timeout is 'timeout', or 'process-still-alive' when the log already matched the error pattern, which is the signature of a system error dialog. Exit while waiting is 'process-exited' and names the step. After the last step the runner takes a screenshot and kills the whole process tree (process group on Unix, taskkill /T on Windows). Error lines fail the run even with exit code 0. The schemas are embedded from internal/schemas and checked by a small in-repo validator, because no dependency is allowed.
+Copy the build to a temporary folder named 'long path with spaces', start the copy with an isolated data folder, and read standard output and error as one log stream. Each plan step waits for its marker within its own limit. A timeout is 'timeout', or 'process-still-alive' when a system error dialog is open (on Windows the runner looks for a dialog window of the game's process tree) or the log already matched the error pattern. Exit while waiting is 'process-exited' and names the step. After the last step the runner takes a screenshot and kills the whole process tree (process group on Unix, taskkill /T on Windows). Error lines fail the run even with exit code 0. The schemas are embedded from internal/schemas and checked by a small in-repo validator, because no dependency is allowed.
 
 ## Consequences
 
